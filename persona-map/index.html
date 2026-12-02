@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>페르소나 · 공감 지도 · 스토리보드 예시</title>
+<meta name="description" content="가상 페르소나 15명의 공감 지도와 상호작용 스토리보드 예시를 살펴봐요.">
+<meta name="app-icon" content="🗺️">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#2b2b2b;--paper:#f7f8fb;--blue:#1fb6e5}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Noto Sans KR',sans-serif;background:var(--paper);color:var(--ink)}
+  header{display:flex;align-items:center;justify-content:center;gap:10px 18px;flex-wrap:wrap;padding:12px 14px 6px}
+  h1{font-family:'Jua',sans-serif;font-weight:400;font-size:clamp(24px,2.8vw,32px);margin:0;color:#21445a}
+  .hbtn{font-family:'Jua',sans-serif;font-size:17px;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 2px 0 #d9dee6,0 0 0 2px #e3e8ef inset}
+  .hbtn.dark{background:#21445a;color:#fff;box-shadow:0 2px 0 #12293a}
+
+  /* 목록 */
+  #list{max-width:1300px;margin:0 auto;padding:8px 18px 30px}
+  .lead{text-align:center;color:#5b6876;margin:2px 0 14px;font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .tile{border:0;background:#fff;border-radius:18px;padding:12px;cursor:pointer;box-shadow:0 3px 12px rgba(30,60,90,.08);display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;color:inherit;transition:transform .12s}
+  .tile:hover{transform:translateY(-3px)}
+  .tile .av{width:100%;max-width:150px;aspect-ratio:1;border-radius:14px;overflow:hidden}
+  .tile b{font-family:'Jua',sans-serif;font-weight:400;font-size:20px}
+  .tile small{color:#6a7582;font-size:13px}
+  .tile span{font-size:14px;text-align:center;line-height:1.35;word-break:keep-all;min-height:38px}
+  .no{display:inline-block;background:var(--blue);color:#fff;border-radius:999px;font-size:12px;padding:1px 8px;margin-right:4px;vertical-align:2px}
+
+  /* 상세 */
+  #detail{display:none;max-width:1500px;margin:0 auto;padding:4px 16px 20px}
+  .nav{display:flex;justify-content:center;align-items:center;gap:10px;margin:4px 0 10px;flex-wrap:wrap}
+  .nav .pos{font-family:'Jua',sans-serif;font-size:18px;color:#21445a;min-width:70px;text-align:center}
+  .tabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+  .tabs button{font-family:'Jua',sans-serif;font-size:17px;border:0;border-radius:999px;padding:7px 16px;cursor:pointer;background:#fff;box-shadow:0 0 0 2px #e3e8ef inset}
+  .tabs button.on{background:var(--blue);color:#fff;box-shadow:none}
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;align-items:start}
+  .wrap.only-p{grid-template-columns:minmax(0,640px);justify-content:center}
+  .wrap.only-e{grid-template-columns:minmax(0,1fr)}
+  .wrap.only-e .emp{width:100%;max-width:max(700px,calc((100vh - 410px) * 2.05 + 34px));margin:0 auto}
+  .wrap.only-p .emp,.wrap.only-e .per,.wrap .sbd{display:none}
+  .wrap.only-s{grid-template-columns:minmax(0,1fr)}
+  .wrap.only-s .per,.wrap.only-s .emp{display:none}.wrap.only-s .sbd{display:block}
+  .sbtop{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .sbtop b{font-size:24px;font-weight:800}
+  .sbtop .who{background:#eef6fb;border-radius:6px;padding:2px 12px;font-weight:700;font-size:17px}
+  .sbprob{color:#6b5a3a;font-size:15px;margin:0 0 12px}
+  .scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .scene{border:1.5px solid #cfd5dc;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background:#fff}
+  .scene .pic{position:relative;aspect-ratio:4/3}
+  .scene .emo{position:absolute;left:8px;bottom:8px;background:#fff;border-radius:999px;padding:3px 12px;font-family:'Jua',sans-serif;font-size:20px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+  .scene .sno{position:absolute;right:8px;top:8px;background:var(--blue);color:#fff;border-radius:999px;font-size:13px;padding:2px 10px}
+  .scene .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .scene .lbl{font-size:12px;color:#7a8592;font-weight:700}
+  .scene .note{font-size:clamp(14px,1.15vw,18px);line-height:1.5;word-break:keep-all}
+  .scene .say{background:#f2f9fd;border-left:4px solid var(--blue);border-radius:6px;padding:6px 10px;font-weight:600}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+  .tag{font-size:13px;border-radius:999px;padding:3px 10px;background:#f1f3f6;display:inline-flex;align-items:center;gap:5px}
+  .tag i{width:13px;height:13px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+  .t-공감형{background:#e7f6ee;color:#1f7a4a}.t-응원형{background:#fff1e1;color:#b45c00}.t-행동제안형{background:#ece9ff;color:#4a3fb5}
+  .sbguide{margin-top:12px;font-size:14px;color:#5b6876}
+  @media (max-width:1000px){.scenes{grid-template-columns:repeat(2,1fr)}}
+  .sheet{background:#fff;border-radius:16px;box-shadow:0 3px 14px rgba(30,60,90,.08);padding:16px}
+  .sh{border:2px solid var(--blue);color:var(--blue);font-weight:800;font-size:18px;padding:6px 12px;position:relative;margin-bottom:16px}
+  .sh::after{content:"";position:absolute;left:12px;bottom:-10px;border-left:8px solid transparent;border-right:8px solid transparent;border-top:9px solid var(--blue)}
+  .frame{border:5px solid #222;border-radius:6px;outline:2px solid #222;outline-offset:4px;margin:6px 6px 16px;position:relative}
+  .frame .cap{position:absolute;top:6px;left:0;right:0;text-align:center;color:#999;font-size:13px}
+  .frame .av{width:100%;aspect-ratio:4/3}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  td{border:1px solid #cfd5dc;padding:8px 10px;vertical-align:top}
+  td.k{font-weight:700;white-space:nowrap}
+  .sit{line-height:1.6;word-break:keep-all}
+  .per .name{text-align:center;font-family:'Jua',sans-serif;font-size:22px;margin:-6px 0 10px}
+
+  /* 공감 지도 */
+  .emtitle{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .emtitle b{font-size:26px;font-weight:800}
+  .emtitle span{color:#555}
+  .emtitle .who{background:#eef6fb;border-radius:6px;padding:2px 12px;font-weight:700;font-size:18px}
+  .map{border:2px solid #222;background:#fbfcf3;background-image:linear-gradient(#e6ead2 1px,transparent 1px),linear-gradient(90deg,#e6ead2 1px,transparent 1px);background-size:14px 14px}
+  .xarea{position:relative;aspect-ratio:2.05/1;container-type:inline-size}
+  .xarea svg.lines{position:absolute;inset:0;width:100%;height:100%}
+  .head{position:absolute;left:50%;top:50%;width:11cqw;aspect-ratio:1;transform:translate(-50%,-50%)}
+  .sec{position:absolute;font-size:clamp(12px,1.85cqw,23px);line-height:1.35;word-break:keep-all}
+  .sec h4{margin:0 0 2px;font-size:1.12em;font-weight:800}
+  .sec h4 small{font-weight:700;font-size:.92em;margin-left:4px;color:#21445a}
+  .sec ul{margin:0;padding-left:1.05em}
+  .sec li{margin:0}
+  .s-think{left:23%;right:23%;top:2%;text-align:left}
+  .s-think h4{text-align:center}
+  .s-hear{left:1.2%;width:28%;top:50%;transform:translateY(-50%)}
+  .s-see{right:1.2%;width:28%;top:50%;transform:translateY(-50%)}
+  .s-say{left:23%;right:23%;bottom:2%}
+  .s-say h4{text-align:center}
+  .pg{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid #222;container-type:inline-size}
+  .pg>div{padding:8px 14px;font-size:clamp(12px,1.85cqw,23px);line-height:1.4}
+  .pg>div:first-child{border-right:2px solid #222}
+  .pg h4{margin:0 0 2px;font-size:1.12em;font-weight:800}
+  .pg h4 small{font-weight:700;font-size:.92em;margin-left:4px;color:#21445a}
+  .pg ul{margin:0;padding-left:1.05em}
+  .prob{margin-top:12px;background:#fff7e6;border:2px dashed #f0a63a;border-radius:14px;padding:10px 16px;font-size:clamp(16px,1.5vw,21px);word-break:keep-all}
+  .prob b{font-family:'Jua',sans-serif;font-weight:400;color:#c7761a;margin-right:6px}
+
+  @media (max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}.wrap{grid-template-columns:1fr}}
+  @media (max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>페르소나 · 공감 지도 · 스토리보드 예시</h1>
+  <button class="hbtn" id="toList" style="display:none">▦ 전체 목록</button>
+</header>
+
+<section id="list">
+  <p class="lead">정서적으로 도움이 필요한 친구를 가정해 만든 예시 15개예요. 카드를 누르면 페르소나 설정, 공감 지도, 상호작용 스토리보드를 볼 수 있어요.</p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="detail">
+  <div class="nav">
+    <button class="hbtn" id="prev">◀ 이전</button>
+    <span class="pos" id="pos"></span>
+    <button class="hbtn" id="next">다음 ▶</button>
+  </div>
+  <div class="tabs" id="tabs">
+    <button data-v="both" class="on">함께 보기</button>
+    <button data-v="p">페르소나만</button>
+    <button data-v="e">공감 지도만</button>
+    <button data-v="s">상호작용 스토리보드</button>
+  </div>
+  <div class="wrap" id="wrap">
+    <div class="sheet per" id="per"></div>
+    <div class="sheet emp" id="emp"></div>
+    <div class="sheet sbd" id="sbd"></div>
+  </div>
+</section>
+
+<script>
+const P = [
+{name:"김하은",g:"여",age:12,grade:"5학년",face:"lonely",hair:"#3b2a20",shirt:"#f4a6b8",bg:"#fde8ee",item:"📱",
+ one:"전학 와서 아직 친구가 없어요",
+ sit:"2학기에 다른 도시에서 전학을 왔다. 반 친구들은 이미 친한 무리가 정해져 있어서 쉬는 시간에 혼자 자리에 앉아 있는 날이 많다. 저녁마다 예전 학교 친구들과 영상 통화를 하며 그때를 그리워한다.",
+ hear:["엄마: \"곧 친해질 거야, 조금만 기다려 봐.\"","친구들끼리 \"주말에 같이 놀자!\" 하는 말","예전 친구: \"거기 생활은 어때?\""],
+ think:["나한테 먼저 말 걸어 주는 친구가 있으면 좋겠다","먼저 말 걸었다가 어색해지면 어떡하지?","예전 학교로 돌아가고 싶다"],
+ see:["쉬는 시간마다 모여 노는 친구 무리","다른 친구와만 이야기하는 짝","아직 낯선 교실과 복도"],
+ say:["수업 시간에는 조용히 열심히 한다","쉬는 시간에 책을 펴고 읽는 척한다","\"혼자 있는 게 편해.\"라고 말한다"],
+ pain:["점심시간에 혼자 밥 먹을까 봐 무섭다","말을 걸 타이밍을 모르겠다"],
+ gain:["마음을 나눌 단짝 한 명","모둠 활동으로 자연스럽게 친해지기"],
+ prob:"하은이는 새 학교에서 먼저 다가갈 용기가 부족해서 외로움을 느끼고 있다."},
+
+{name:"박지호",g:"남",age:11,grade:"5학년",face:"sad",hair:"#2b211b",shirt:"#8cc7f0",bg:"#e6f3fc",item:"🍼",
+ one:"동생이 태어난 뒤 서운해요",
+ sit:"얼마 전 동생이 태어났다. 가족들의 관심이 모두 동생에게만 가는 것 같아 서운하다. 동생 때문에 조용히 하라는 말을 자주 듣고, 사소한 일로 혼나는 일이 많아졌다.",
+ hear:["\"형이니까 양보해야지.\"","\"동생 자니까 조용히 해!\"","할머니: \"우리 지호도 많이 컸네.\""],
+ think:["엄마 아빠가 나를 덜 사랑하는 것 같다","나도 칭찬받고 싶다","동생이 귀엽지만 가끔은 밉다"],
+ see:["동생 주위에 모여 웃는 가족들","뒷전이 된 내 숙제 검사","집 안 곳곳의 아기 물건"],
+ say:["일부러 큰 소리로 장난친다","\"나는 아무도 신경 안 써.\"라고 말한다","동생 장난감을 몰래 숨긴다"],
+ pain:["혼날 때마다 억울하다","내 마음을 말할 시간이 없다"],
+ gain:["부모님과 단둘이 보내는 시간","형으로서 인정받는 경험"],
+ prob:"지호는 동생이 생긴 뒤 관심을 받지 못한다고 느껴 서운한 마음을 장난으로 드러내고 있다."},
+
+{name:"이서윤",g:"여",age:11,grade:"5학년",face:"worried",hair:"#4a3326",shirt:"#ffd36e",bg:"#fff6dc",item:"🎤",
+ one:"발표할 때 너무 떨려요",
+ sit:"발표만 하면 얼굴이 빨개지고 목소리가 떨린다. 지난번 발표 때 친구들의 웃음소리를 들은 뒤로 손을 드는 일이 거의 없다. 집에서는 말을 잘하는데 학교에서는 아는 것도 말하지 못한다.",
+ hear:["선생님: \"조금만 더 크게 말해 볼까?\"","지난 발표 때 들린 웃음소리","엄마: \"집에서는 말 잘하잖아.\""],
+ think:["틀리면 다들 비웃을 거야","아는 건 많은데 말로 꺼내기 어렵다","내 발표 순서가 안 왔으면 좋겠다"],
+ see:["나를 쳐다보는 친구들의 눈","발표를 술술 잘하는 친구들","발표 순서가 적힌 칠판"],
+ say:["발표 시간에 고개를 숙인다","목소리가 작아지고 얼굴이 빨개진다","모둠에서 기록 역할만 맡는다"],
+ pain:["실수할까 봐 두렵다","사람들 앞에 서면 머리가 하얘진다"],
+ gain:["떨려도 끝까지 발표해 내는 경험","\"잘했어!\"라는 응원"],
+ prob:"서윤이는 친구들 앞에서 실수할까 봐 두려워서 발표할 때마다 크게 긴장한다."},
+
+{name:"최민준",g:"남",age:13,grade:"6학년",face:"tired",hair:"#1f1a17",shirt:"#9aa5b8",bg:"#eceff4",item:"📚",
+ one:"학원과 숙제로 너무 지쳐요",
+ sit:"일주일에 학원을 네 군데 다닌다. 밤늦게까지 숙제를 하다 보니 늘 잠이 부족하다. 친구들과 놀 시간이 없어서 \"바빠서 못 가.\"라는 말을 입에 달고 산다.",
+ hear:["엄마: \"중학교 가면 더 힘들어.\"","학원 선생님: \"이번 점수가 떨어졌네.\"","친구들: \"오늘 놀이터 올 수 있어?\""],
+ think:["하루만이라도 푹 쉬고 싶다","열심히 해도 점수가 안 오르면 어쩌지?","노는 친구들이 부럽다"],
+ see:["책상 위에 쌓인 문제집","학원 차에서 보는 깜깜한 밤하늘","놀이터에서 노는 친구들"],
+ say:["수업 시간에 자주 하품하고 존다","\"바빠서 못 가.\"를 반복한다","작은 일에도 짜증을 낸다"],
+ pain:["잠이 부족해 늘 피곤하다","쉬고 싶다고 하면 게을러 보일까 걱정된다"],
+ gain:["마음 편히 쉬는 시간","노력을 알아주는 한마디"],
+ prob:"민준이는 학원과 숙제로 쉴 틈이 없어서 몸과 마음이 모두 지쳐 있다."},
+
+{name:"정유나",g:"여",age:12,grade:"6학년",face:"sad",hair:"#2e221c",shirt:"#b9a3e3",bg:"#f1ecfb",item:"💬",
+ one:"단짝과 다툰 뒤 혼자가 됐어요",
+ sit:"단짝 친구와 사소한 일로 다툰 뒤 사이가 멀어졌다. 단체 대화방에서 내가 보낸 메시지에만 아무도 답하지 않는다. 먼저 사과하고 싶지만 무시당할까 봐 망설이고 있다.",
+ hear:["단체 대화방의 알림 소리","나만 빼고 약속을 잡는 이야기","엄마: \"왜 휴대폰만 봐?\""],
+ think:["내가 뭘 잘못한 걸까?","사과했다가 무시당할까 봐 겁난다","다시 예전처럼 지내고 싶다"],
+ see:["읽음 표시만 있고 답 없는 메시지","다른 친구와 다니는 단짝","혼자 남은 내 자리"],
+ say:["휴대폰을 자꾸 확인한다","친구들 앞에서는 괜찮은 척 웃는다","집에 오면 방문을 닫고 혼자 있다"],
+ pain:["혼자 남겨진 것 같은 느낌","오해를 풀 방법을 모르겠다"],
+ gain:["단짝과 솔직하게 이야기하고 화해하기","도움을 줄 어른"],
+ prob:"유나는 단짝과 다툰 뒤 오해를 풀지 못해 친구 관계에서 소외감을 느끼고 있다."},
+
+{name:"한도윤",g:"남",age:10,grade:"4학년",face:"sad",hair:"#3a2a20",shirt:"#a8dba8",bg:"#eaf7ea",item:"🐶",
+ one:"반려견을 떠나보내 슬퍼요",
+ sit:"5년 동안 함께 지낸 반려견 '콩이'가 얼마 전 하늘나라로 갔다. 집에 와도 반겨 주는 콩이가 없어 허전하다. 친구가 \"또 키우면 되잖아.\"라고 해서 더 속상했다.",
+ hear:["아빠: \"콩이는 좋은 곳으로 갔을 거야.\"","친구: \"또 키우면 되잖아.\"","조용해진 집 안"],
+ think:["더 많이 놀아 줄걸","콩이가 너무 보고 싶다","다른 강아지는 콩이를 대신할 수 없다"],
+ see:["텅 빈 콩이 집과 밥그릇","휴대폰 속 콩이 사진","산책하는 다른 강아지들"],
+ say:["콩이 이야기가 나오면 말이 없어진다","콩이 사진을 자주 들여다본다","좋아하던 놀이에도 흥미가 없다"],
+ pain:["슬픔을 어떻게 표현할지 모르겠다","내 마음을 몰라주는 말에 상처받는다"],
+ gain:["콩이와의 추억을 간직하는 방법","슬픔을 이해해 주는 사람"],
+ prob:"도윤이는 반려견을 떠나보낸 슬픔을 털어놓을 곳이 없어 마음이 무겁다."},
+
+{name:"윤시우",g:"남",age:12,grade:"6학년",face:"down",hair:"#241c18",shirt:"#ff9f6e",bg:"#fff0e6",item:"⚽",
+ one:"축구부 주전에서 빠졌어요",
+ sit:"3년째 축구부에서 열심히 연습했는데 이번 대회 주전 명단에서 빠졌다. 벤치에 앉아 경기를 보는 게 창피하다. 요즘은 연습에 늦게 가거나 빠지는 날이 늘었다.",
+ hear:["코치: \"이번 경기는 벤치에서 기다리자.\"","주전 친구들의 환호성","아빠: \"다음에 잘하면 되지.\""],
+ think:["내가 실력이 부족한 걸까?","축구를 그만둘까 고민된다","다시 경기에 뛰고 싶다"],
+ see:["벤치에서 바라보는 경기장","함께 연습하는 주전 친구들","다가오는 대회 일정표"],
+ say:["연습에 늦거나 빠진다","\"축구 재미없어.\"라고 말한다","혼자 공을 세게 차며 화를 푼다"],
+ pain:["노력했는데 결과가 안 나와 허탈하다","친구들 보기가 창피하다"],
+ gain:["부족한 점을 알려 주는 구체적인 조언","다시 주전이 되는 목표"],
+ prob:"시우는 축구부 주전에서 빠진 뒤 자신감을 잃고 좋아하던 축구를 포기하려 한다."},
+
+{name:"오지민",g:"여",age:11,grade:"5학년",face:"lonely",hair:"#3d2b22",shirt:"#7fd1c7",bg:"#e5f7f4",item:"🔑",
+ one:"방과 후에 늘 혼자 있어요",
+ sit:"부모님이 두 분 다 늦게까지 일하셔서 학교가 끝나면 혼자 빈집에 들어간다. 저녁도 혼자 데워 먹는 날이 많다. 부모님이 힘드신 걸 알기에 외롭다는 말을 하지 못한다.",
+ hear:["엄마의 전화: \"저녁 데워 먹고 숙제해.\"","텔레비전 소리만 가득한 거실","친구: \"우리 엄마 데리러 왔어!\""],
+ think:["\"다녀왔습니다\" 할 사람이 있으면 좋겠다","부모님이 힘든 걸 알아서 말을 못 하겠다","혼자 있을 때 작은 소리에도 겁난다"],
+ see:["불 꺼진 현관","부모님을 기다리며 보는 시계","가족이 마중 나온 친구들"],
+ say:["텔레비전을 크게 켜 놓는다","부모님께 \"괜찮아요.\"라고만 말한다","저녁을 대충 먹거나 거른다"],
+ pain:["긴 저녁 시간의 외로움","하루 이야기를 나눌 사람이 없다"],
+ gain:["부모님과 하루를 나누는 짧은 대화","방과 후 함께할 친구나 활동"],
+ prob:"지민이는 방과 후 혼자 보내는 시간이 길어 외롭지만 부모님께 그 마음을 말하지 못하고 있다."},
+
+{name:"강태현",g:"남",age:11,grade:"5학년",face:"shy",hair:"#2a201a",shirt:"#f6c96b",bg:"#fdf4df",item:"📏",
+ one:"키가 작다고 놀림을 받아요",
+ sit:"반에서 키가 가장 작다. 몇몇 친구들이 \"꼬마\"라고 부르며 놀리는데, 웃어넘기는 척하지만 속으로는 무척 속상하다. 단체 사진을 찍을 때면 뒤로 숨고 싶다.",
+ hear:["친구들: \"꼬마야, 키 좀 커라!\"","할머니: \"남자는 늦게 크는 거야.\"","\"키 작은 사람부터 줄 서.\""],
+ think:["나는 왜 이렇게 작을까?","놀림받으면 화나지만 말을 못 하겠다","키 말고 나를 봐 줬으면 좋겠다"],
+ see:["줄 설 때 늘 맨 앞인 내 자리","나보다 한 뼘 큰 친구들","벽에 붙은 키 재기 눈금"],
+ say:["놀림받아도 웃어넘기는 척한다","사진 찍을 때 뒤로 숨는다","키 이야기가 나오면 자리를 피한다"],
+ pain:["외모로 놀림받는 상처","점점 줄어드는 자신감"],
+ gain:["내 장점을 알아봐 주는 친구","놀림을 멈추게 해 줄 도움"],
+ prob:"태현이는 키 때문에 놀림을 받아 자신감을 잃었지만 그 상처를 혼자 참고 있다."},
+
+{name:"린",g:"여",age:12,grade:"5학년",face:"shy",hair:"#151210",shirt:"#ff8fa3",bg:"#ffe9ee",item:"🎨",
+ one:"한국어가 서툴러 말하기 어려워요",
+ sit:"2년 전 베트남에서 한국으로 왔다. 일상 대화는 조금 할 수 있지만 친구들이 빠르게 말하면 따라가기 어렵다. 발음이 틀릴까 봐 짧게만 대답하고, 그림으로 마음을 표현하는 것을 좋아한다.",
+ hear:["친구: \"방금 뭐라고 했어?\"","선생님: \"천천히 말해도 괜찮아.\"","집에서는 베트남어, 학교에서는 한국어"],
+ think:["하고 싶은 말이 한국어로 바로 안 나온다","발음이 틀리면 웃을까 봐 걱정된다","나도 친구들과 수다 떨고 싶다"],
+ see:["빠르게 오가는 친구들의 대화","어려운 낱말이 가득한 교과서","나를 신기하게 보는 눈빛"],
+ say:["\"응\", \"아니\"로 짧게만 대답한다","그림으로 마음을 표현한다","모르는 말이 나오면 고개만 끄덕인다"],
+ pain:["말이 통하지 않아 오해받을 때","내 진짜 모습을 보여 주기 어렵다"],
+ gain:["천천히 기다려 주는 친구","내 나라를 소개할 기회"],
+ prob:"린은 한국어가 아직 서툴러서 친구들에게 마음을 표현하지 못하고 위축되어 있다."},
+
+{name:"임준서",g:"남",age:12,grade:"6학년",face:"angry",hair:"#1d1916",shirt:"#7a8cff",bg:"#e9ecff",item:"🎮",
+ one:"게임 때문에 부모님과 자주 다퉈요",
+ sit:"게임 시간 때문에 거의 매일 부모님과 다툰다. 정해진 시간을 넘기면 혼나고, 그러면 방문을 쾅 닫고 들어가 버린다. 게임을 안 하면 친구들 대화에 낄 수 없을 것 같아 멈추기가 어렵다.",
+ hear:["엄마: \"게임 그만하고 공부해!\"","친구들: \"같이 한 판 하자!\"","아빠: \"약속 안 지키면 휴대폰 압수야.\""],
+ think:["부모님은 내 마음을 하나도 몰라","게임을 안 하면 대화에 못 낀다","약속을 지키고 싶지만 멈추기 어렵다"],
+ see:["화난 표정의 부모님","게임 속 친구들의 메시지","꺼져 있는 휴대폰 화면"],
+ say:["방문을 쾅 닫고 들어간다","\"조금만 더!\"를 반복한다","부모님과 말을 하지 않는다"],
+ pain:["혼날 때마다 억울하고 화가 난다","가족과 사이가 멀어지는 것 같다"],
+ gain:["부모님과 함께 정한 게임 규칙","게임 말고도 즐거운 일"],
+ prob:"준서는 게임 시간을 두고 부모님과 자주 부딪혀 가족 사이에 갈등을 겪고 있다."},
+
+{name:"신예준",g:"남",age:11,grade:"5학년",face:"angry",hair:"#30241d",shirt:"#ef6b6b",bg:"#fde9e9",item:"💢",
+ one:"화가 나면 참기가 힘들어요",
+ sit:"게임에서 지거나 마음대로 되지 않으면 소리를 지르거나 책상을 친다. 화를 내고 나면 늘 후회하지만, 친구들은 점점 함께 놀기를 꺼린다. 사과하는 방법도 잘 모르겠다.",
+ hear:["친구들: \"예준이랑은 같이 안 할래.\"","선생님: \"화가 날 땐 숨을 크게 쉬어 보자.\"","교실에 울리는 내 큰 목소리"],
+ think:["화가 나면 나도 모르게 폭발한다","화내고 나서 늘 후회한다","친구들이 나를 싫어할까 봐 걱정된다"],
+ see:["나를 피하는 친구들","내 말에 놀란 표정들","혼자 남은 모둠 자리"],
+ say:["게임에서 지면 소리를 지른다","화가 나면 책상을 친다","혼자 \"미안해\"를 연습한다"],
+ pain:["감정을 조절하기 어렵다","친구들과 멀어지는 외로움"],
+ gain:["화를 가라앉히는 나만의 방법","다시 함께 놀아 주는 친구들"],
+ prob:"예준이는 화나는 감정을 조절하기 어려워서 친구들과 점점 멀어지고 있다."},
+
+{name:"장소율",g:"여",age:12,grade:"6학년",face:"down",hair:"#3a291f",shirt:"#ffb35c",bg:"#fff1e0",item:"🗳️",
+ one:"회장 선거에서 떨어졌어요",
+ sit:"전교 회장 선거를 위해 몇 주 동안 공약과 포스터를 열심히 준비했지만 떨어졌다. 친구들이 위로해 줘도 창피한 마음이 더 크다. 그 뒤로 학급 일에 손을 들지 않는다.",
+ hear:["선거 결과 발표 방송","친구: \"아쉽다, 그래도 멋있었어.\"","동생: \"누나 떨어졌대!\""],
+ think:["그렇게 열심히 준비했는데…","친구들이 나를 별로라고 생각하나?","다시는 도전하고 싶지 않다"],
+ see:["당선된 친구의 환한 얼굴","내가 만든 선거 포스터","당선자를 축하하는 친구들"],
+ say:["\"원래 별로 하고 싶지 않았어.\"라고 말한다","포스터를 서랍 깊이 넣어 둔다","학급 일에 손을 들지 않는다"],
+ pain:["노력이 사라진 것 같은 허탈함","친구들 앞에서 창피하다"],
+ gain:["도전한 것 자체를 인정받기","다음 도전을 위한 용기"],
+ prob:"소율이는 회장 선거에서 떨어진 실패를 받아들이기 어려워 새로운 도전을 피하고 있다."},
+
+{name:"권하린",g:"여",age:11,grade:"5학년",face:"worried",hair:"#2b1f19",shirt:"#9fd3ff",bg:"#e8f4ff",item:"✏️",
+ one:"작은 실수에도 크게 속상해요",
+ sit:"뭐든지 완벽하게 해야 마음이 놓인다. 시험에서 한 문제만 틀려도 울음이 나고, 글씨가 마음에 안 들면 몇 번이고 지운다. 잘하지 못할 것 같은 일은 아예 시작하지 않는다.",
+ hear:["부모님: \"하린이는 뭐든 잘하잖아.\"","친구: \"95점인데 왜 울어?\"","선생님: \"실수해도 괜찮아.\""],
+ think:["한 문제라도 틀리면 실패한 것 같다","기대에 못 미칠까 봐 늘 불안하다","실수하는 내가 싫다"],
+ see:["빨간 줄이 그어진 시험지","칭찬받는 친구","지우개 가루가 수북한 공책"],
+ say:["글씨가 마음에 안 들면 계속 지운다","틀린 문제를 보며 운다","자신 없는 일은 시작하지 않는다"],
+ pain:["작은 실수에도 크게 무너진다","늘 긴장해서 쉬어도 쉰 것 같지 않다"],
+ gain:["실수해도 괜찮다는 마음","결과보다 노력을 칭찬받는 경험"],
+ prob:"하린이는 실수를 받아들이기 어려워서 작은 실수에도 크게 불안해하고 속상해한다."},
+
+{name:"배은호",g:"남",age:12,grade:"6학년",face:"down",hair:"#221a16",shirt:"#c3a57a",bg:"#f6efe4",item:"🖍️",
+ one:"형과 자꾸 비교당해요",
+ sit:"공부를 잘하는 형과 늘 비교당한다. 가족 모임에서는 \"형 반만 닮아라.\"라는 말을 듣는다. 그림 그리기를 좋아하고 잘하지만, 그 이야기를 꺼내면 아무도 관심을 두지 않는 것 같다.",
+ hear:["\"형은 네 나이 때 다 했는데.\"","친척들: \"형 반만 닮아라.\"","형: \"그것도 몰라?\""],
+ think:["나는 형처럼 될 수 없어","나도 잘하는 게 있는데 아무도 몰라준다","형이 밉다가도 부럽다"],
+ see:["거실에 걸린 형의 상장들","형을 칭찬하는 가족들","서랍 속에 넣어 둔 내 그림"],
+ say:["\"어차피 난 안 돼.\"라고 말한다","가족 모임에 가기 싫어한다","그림 그릴 때만 신나 보인다"],
+ pain:["계속되는 비교로 작아지는 나","내 꿈을 말하기 어렵다"],
+ gain:["내 장점(그림)을 인정받는 경험","비교하지 않고 나를 봐 주는 가족"],
+ prob:"은호는 형과 비교당하면서 자신감을 잃고 자신의 장점을 보지 못하고 있다."}
+];
+
+const LED={파랑:"#3366FF",노랑:"#FFD400",주황:"#FF9900",초록:"#33CC66",보라:"#9933FF",분홍:"#FF6FA8",하늘:"#4FC3F7"};
+const SB=[
+[["슬픔","공감형","하은아, 혼자 있어서 많이 외로웠지? 내가 네 이야기 들어 줄게.","파랑","💙"],["걱정","행동제안형","먼저 말 걸기 떨리지? '같이 할래?' 한마디로 시작해 보자!","노랑","같이 할래?"],["행복","응원형","친구랑 웃었구나! 용기 낸 하은이가 정말 멋져.","주황","⭐"],["피곤","공감형","새 학교에 적응하느라 많이 지쳤지? 오늘은 푹 쉬자.","보라","Zzz"]],
+[["화남","공감형","동생만 챙기는 것 같아서 서운했구나. 그럴 수 있어.","초록","🌿"],["슬픔","응원형","지호는 멋진 형이야. 엄마 아빠도 지호를 많이 사랑하셔.","분홍","❤️"],["걱정","행동제안형","서운한 마음을 엄마께 쪽지로 전해 보는 건 어때?","하늘","✉️"],["행복","공감형","오늘 기분 좋아 보여! 어떤 게 즐거웠어?","노랑","😊"]],
+[["걱정","행동제안형","발표 전엔 숨을 크게 세 번 쉬어 보자. 하나, 둘, 셋!","하늘","후~"],["놀람","공감형","갑자기 발표하게 돼서 놀랐구나. 떨리는 건 당연해.","노랑","❗"],["슬픔","공감형","실수해서 속상했지? 실수해도 서윤이는 여전히 멋져.","파랑","💙"],["행복","응원형","끝까지 발표했구나! 서윤이 목소리 정말 잘 들렸어.","주황","👏"]],
+[["피곤","공감형","오늘도 정말 바빴지? 많이 피곤해 보여.","보라","Zzz"],["화남","공감형","짜증 날 만큼 힘들었구나. 잠깐 쉬어도 괜찮아.","초록","☕"],["걱정","행동제안형","10분만 눈 감고 쉬어 볼까? 쉬어야 더 잘할 수 있어.","하늘","10분 휴식"],["행복","응원형","오늘 친구랑 놀았구나! 민준이의 노력은 내가 다 알아.","노랑","⭐"]],
+[["슬픔","공감형","친구가 답이 없어서 많이 속상했지? 네 마음 이해해.","파랑","💙"],["화남","공감형","억울한 마음이 드는구나. 그 마음을 말해 줘서 고마워.","초록","🌿"],["걱정","행동제안형","먼저 '우리 얘기 좀 할래?'라고 보내 보는 건 어때?","하늘","💬"],["행복","응원형","친구랑 화해했구나! 용기 낸 유나 최고야.","분홍","🤝"]],
+[["슬픔","공감형","콩이가 많이 보고 싶구나. 슬픈 건 콩이를 많이 사랑했기 때문이야.","파랑","🐶"],["화남","공감형","'또 키우면 된다'는 말에 화가 났구나. 그 마음 충분히 이해해.","초록","🌿"],["피곤","행동제안형","콩이와의 추억을 그림이나 편지로 남겨 볼까?","노랑","✏️"],["행복","공감형","콩이 사진을 보며 웃었구나. 행복한 추억이 참 많네.","주황","😊"]],
+[["슬픔","공감형","주전에서 빠져서 많이 속상했지? 그동안 정말 열심히 했잖아.","파랑","💙"],["화남","행동제안형","화가 날 땐 공을 차기 전에 숨을 크게 쉬어 보자.","초록","후~"],["걱정","행동제안형","코치님께 무엇을 더 연습하면 좋을지 물어보는 건 어때?","하늘","❓"],["행복","응원형","오늘 연습 즐거웠구나! 시우는 꼭 다시 뛸 수 있어.","주황","⚽"]],
+[["슬픔","공감형","집에 혼자 있어서 쓸쓸했지? 지금은 내가 같이 있을게.","파랑","🏠"],["걱정","행동제안형","무서울 땐 좋아하는 노래를 틀고, 엄마께 문자를 보내 보자.","하늘","🎵"],["피곤","공감형","오늘 하루 길었지? 저녁은 꼭 챙겨 먹자.","보라","🍚"],["행복","응원형","엄마랑 이야기 나눴구나! 마음을 말한 지민이 정말 잘했어.","노랑","⭐"]],
+[["슬픔","공감형","놀림받아서 많이 속상했지? 태현이 잘못이 아니야.","파랑","💙"],["화남","행동제안형","화가 나면 '그렇게 말하지 마.'라고 또박또박 말해 보자.","초록","STOP"],["걱정","행동제안형","계속 놀림받으면 선생님께 꼭 이야기하자. 도움을 받는 것도 용기야.","하늘","🙋"],["행복","응원형","오늘 신나 보인다! 태현이는 웃는 모습이 정말 멋져.","주황","😊"]],
+[["걱정","공감형","말이 바로 안 나와서 답답했지? 천천히 해도 괜찮아.","하늘","천천히~"],["놀람","행동제안형","모르는 말이 나오면 '다시 말해 줄래?'라고 물어보자.","노랑","?"],["슬픔","공감형","오해받아서 속상했구나. 네 마음 내가 알아.","파랑","💙"],["행복","응원형","친구에게 베트남 이야기를 했구나! 린의 이야기는 정말 특별해.","분홍","🌏"]],
+[["화남","공감형","게임을 멈추라고 해서 화가 났구나. 그 마음 이해해.","초록","🌿"],["슬픔","공감형","부모님과 다퉈서 마음이 무겁지?","파랑","💙"],["걱정","행동제안형","부모님과 함께 게임 시간을 정해 보는 건 어때?","하늘","⏰"],["행복","응원형","약속을 지켰구나! 스스로 멈춘 준서 정말 대단해.","노랑","👍"]],
+[["화남","행동제안형","잠깐! 숨을 크게 세 번 쉬어 보자. 하나, 둘, 셋.","초록","후~"],["슬픔","공감형","화내고 나서 후회됐구나. 후회하는 마음이 있다는 게 멋진 거야.","파랑","💙"],["걱정","행동제안형","친구에게 '아까는 미안해.'라고 먼저 말해 볼까?","하늘","미안해"],["행복","응원형","오늘은 화를 잘 참았구나! 예준이 정말 멋져.","주황","⭐"]],
+[["슬픔","공감형","열심히 준비해서 더 속상했지? 그 노력은 사라지지 않아.","파랑","💙"],["화남","공감형","동생 말에 기분이 상했구나. 그럴 수 있어.","초록","🌿"],["걱정","행동제안형","작은 일부터 다시 도전해 볼까? 학급 일에 손을 들어 보자.","하늘","🙋"],["행복","응원형","다시 도전했구나! 소율이의 용기에 박수!","노랑","👏"]],
+[["걱정","공감형","틀릴까 봐 걱정되는구나. 실수해도 괜찮아.","하늘","괜찮아"],["슬픔","응원형","한 문제 틀려도 하린이의 노력은 그대로야.","분홍","💗"],["피곤","행동제안형","계속 지우느라 지쳤지? 잠깐 쉬었다가 다시 해 보자.","보라","☕"],["행복","응원형","끝까지 해냈구나! 노력한 하린이가 자랑스러워.","주황","⭐"]],
+[["슬픔","공감형","형이랑 비교당해서 속상했지? 은호는 은호 그대로 소중해.","파랑","💙"],["화남","공감형","비교하는 말에 화가 났구나. 화날 만해.","초록","🌿"],["걱정","행동제안형","은호가 그린 그림을 가족에게 보여 주는 건 어때?","노랑","🎨"],["행복","응원형","그림 그릴 때 정말 행복해 보여! 은호의 그림 최고야.","주황","⭐"]]
+];
+
+
+/* 간단한 캐릭터 그림 (SVG) */
+function avatar(p,wide){
+  const W=wide?400:300,H=300,cx=W/2;
+  const skin='#f7d5bc', line='#3a2c25';
+  const hairLong = p.g==='여';
+  let hair = hairLong
+    ? `<path d="M${cx-74} 150 Q${cx-80} 70 ${cx} 62 Q${cx+80} 70 ${cx+74} 150 L${cx+78} 232 Q${cx+60} 240 ${cx+50} 226 L${cx+50} 150 L${cx-50} 150 L${cx-50} 226 Q${cx-60} 240 ${cx-78} 232 Z" fill="${p.hair}"/>`
+    : `<path d="M${cx-70} 140 Q${cx-74} 66 ${cx} 62 Q${cx+74} 66 ${cx+70} 140 Q${cx+62} 104 ${cx+30} 98 Q${cx} 112 ${cx-36} 98 Q${cx-62} 106 ${cx-70} 140 Z" fill="${p.hair}"/>`;
+  const fringe = hairLong
+    ? `<path d="M${cx-62} 128 Q${cx-40} 88 ${cx+4} 96 Q${cx+44} 86 ${cx+62} 128 Q${cx+60} 84 ${cx} 76 Q${cx-60} 82 ${cx-62} 128Z" fill="${p.hair}"/>`:'';
+  const eyeY=150, mouthY=186;
+  const F={
+    sad:{brow:`M${cx-40} 128 L${cx-18} 120 M${cx+18} 120 L${cx+40} 128`,eyes:'dot',mouth:`M${cx-16} ${mouthY+6} Q${cx} ${mouthY-6} ${cx+16} ${mouthY+6}`,extra:`<path d="M${cx-34} 162 q-5 12 0 16 q5 -4 0 -16z" fill="#7cc4ff"/>`},
+    down:{brow:`M${cx-40} 126 L${cx-18} 122 M${cx+18} 122 L${cx+40} 126`,eyes:'half',mouth:`M${cx-14} ${mouthY+4} Q${cx} ${mouthY-3} ${cx+14} ${mouthY+4}`,extra:''},
+    worried:{brow:`M${cx-40} 126 Q${cx-28} 116 ${cx-16} 122 M${cx+16} 122 Q${cx+28} 116 ${cx+40} 126`,eyes:'dot',mouth:`M${cx-16} ${mouthY} q5 -5 10 0 q5 5 10 0 q3 -3 6 0`,extra:`<path d="M${cx+58} 118 q-6 12 0 16 q6 -4 0 -16z" fill="#9ad7ff"/>`},
+    tired:{brow:`M${cx-40} 128 L${cx-18} 128 M${cx+18} 128 L${cx+40} 128`,eyes:'closed',mouth:`M${cx-12} ${mouthY} L${cx+12} ${mouthY}`,extra:`<text x="${cx+52}" y="96" font-size="26" fill="#6a7cff" font-family="sans-serif">z</text><text x="${cx+70}" y="76" font-size="20" fill="#6a7cff" font-family="sans-serif">z</text>`},
+    lonely:{brow:`M${cx-38} 128 L${cx-18} 124 M${cx+18} 124 L${cx+38} 128`,eyes:'down',mouth:`M${cx-10} ${mouthY+2} Q${cx} ${mouthY-2} ${cx+10} ${mouthY+2}`,extra:''},
+    shy:{brow:`M${cx-38} 126 L${cx-18} 124 M${cx+18} 124 L${cx+38} 126`,eyes:'down',mouth:`M${cx-8} ${mouthY} Q${cx} ${mouthY+4} ${cx+8} ${mouthY}`,extra:`<ellipse cx="${cx-38}" cy="172" rx="11" ry="6" fill="#f59aa6" opacity=".7"/><ellipse cx="${cx+38}" cy="172" rx="11" ry="6" fill="#f59aa6" opacity=".7"/>`},
+    happy:{brow:`M${cx-40} 122 Q${cx-28} 114 ${cx-16} 122 M${cx+16} 122 Q${cx+28} 114 ${cx+40} 122`,eyes:'smile',mouth:`M${cx-20} ${mouthY-4} Q${cx} ${mouthY+18} ${cx+20} ${mouthY-4} Z`,extra:`<ellipse cx="${cx-40}" cy="172" rx="10" ry="6" fill="#f59aa6" opacity=".7"/><ellipse cx="${cx+40}" cy="172" rx="10" ry="6" fill="#f59aa6" opacity=".7"/>`},
+    surprised:{brow:`M${cx-40} 116 Q${cx-28} 108 ${cx-16} 116 M${cx+16} 116 Q${cx+28} 108 ${cx+40} 116`,eyes:'big',mouth:`M${cx-9} ${mouthY} a9 11 0 1 0 18 0 a9 11 0 1 0 -18 0`,extra:`<text x="${cx+56}" y="100" font-size="34" fill="#e5484d" font-family="sans-serif" font-weight="700">!</text>`},
+    angry:{brow:`M${cx-42} 118 L${cx-16} 132 M${cx+16} 132 L${cx+42} 118`,eyes:'dot',mouth:`M${cx-16} ${mouthY+6} Q${cx} ${mouthY-6} ${cx+16} ${mouthY+6}`,extra:`<path d="M${cx+50} 86 l10 6 m-6 -12 l2 12 m-14 -4 l12 4" stroke="#e5484d" stroke-width="4" stroke-linecap="round"/>`}
+  }[p.face||'sad'];
+  const ey = {dot:`<circle cx="${cx-28}" cy="${eyeY}" r="6" fill="${line}"/><circle cx="${cx+28}" cy="${eyeY}" r="6" fill="${line}"/>`,
+    half:`<path d="M${cx-36} ${eyeY} q8 6 16 0" stroke="${line}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${cx+20} ${eyeY} q8 6 16 0" stroke="${line}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    closed:`<path d="M${cx-36} ${eyeY} L${cx-20} ${eyeY}" stroke="${line}" stroke-width="5" stroke-linecap="round"/><path d="M${cx+20} ${eyeY} L${cx+36} ${eyeY}" stroke="${line}" stroke-width="5" stroke-linecap="round"/>`,
+    down:`<circle cx="${cx-28}" cy="${eyeY+5}" r="5.5" fill="${line}"/><circle cx="${cx+28}" cy="${eyeY+5}" r="5.5" fill="${line}"/>`,
+    smile:`<path d="M${cx-36} ${eyeY+2} q8 -9 16 0" stroke="${line}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${cx+20} ${eyeY+2} q8 -9 16 0" stroke="${line}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    big:`<circle cx="${cx-28}" cy="${eyeY}" r="9" fill="#fff" stroke="${line}" stroke-width="3"/><circle cx="${cx-28}" cy="${eyeY}" r="4" fill="${line}"/><circle cx="${cx+28}" cy="${eyeY}" r="9" fill="#fff" stroke="${line}" stroke-width="3"/><circle cx="${cx+28}" cy="${eyeY}" r="4" fill="${line}"/>`}[F.eyes];
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%;background:${p.bg}">
+    ${hairLong?hair:''}
+    <path d="M${cx-82} 300 Q${cx-80} 228 ${cx} 222 Q${cx+80} 228 ${cx+82} 300 Z" fill="${p.shirt}"/>
+    <rect x="${cx-14}" y="200" width="28" height="30" fill="${skin}"/>
+    <circle cx="${cx-66}" cy="152" r="12" fill="${skin}" stroke="${line}" stroke-width="3"/>
+    <circle cx="${cx+66}" cy="152" r="12" fill="${skin}" stroke="${line}" stroke-width="3"/>
+    <ellipse cx="${cx}" cy="148" rx="66" ry="68" fill="${skin}" stroke="${line}" stroke-width="3"/>
+    ${hairLong?fringe:hair}
+    <path d="${F.brow}" stroke="${line}" stroke-width="5" stroke-linecap="round" fill="none"/>
+    ${ey}
+    <path d="${F.mouth}" stroke="${line}" stroke-width="5" stroke-linecap="round" fill="none"/>
+    ${F.extra}
+    <text x="${wide?W-56:W-50}" y="${H-24}" font-size="40" text-anchor="middle">${p.item}</text>
+  </svg>`;
+}
+const HEAD=`<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="60" r="11" fill="#fff" stroke="#000" stroke-width="3"/><circle cx="16" cy="60" r="5" fill="none" stroke="#000" stroke-width="2"/><circle cx="104" cy="62" r="7" fill="#fff" stroke="#000" stroke-width="3"/><circle cx="60" cy="60" r="44" fill="#fff" stroke="#000" stroke-width="3.5"/><circle cx="82" cy="50" r="8" fill="#000"/><circle cx="84" cy="48" r="3" fill="#fff"/><path d="M74 80 q2 14 14 14" stroke="#000" stroke-width="3" fill="none"/></svg>`;
+const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+
+/* 목록 */
+P.forEach((p,i)=>{
+  const b=document.createElement('button'); b.className='tile';
+  b.innerHTML=`<div class="av">${avatar(p)}</div><b>${p.name}</b><small>${p.g} · ${p.age}세 · ${p.grade}</small><span><i class="no">${i+1}</i>${p.one}</span>`;
+  b.onclick=()=>open(i);
+  document.getElementById('grid').appendChild(b);
+});
+
+let cur=0, view='both';
+function open(i){
+  cur=(i+P.length)%P.length; const p=P[cur];
+  document.getElementById('list').style.display='none';
+  document.getElementById('detail').style.display='block';
+  document.getElementById('toList').style.display='';
+  document.getElementById('pos').textContent=`${cur+1} / ${P.length}`;
+  document.getElementById('per').innerHTML=`
+    <div class="sh">가상 페르소나 설정하기</div>
+    <div class="frame"><div class="av">${avatar(p,true)}</div><div class="cap">가상의 페르소나</div></div>
+    <div class="name">${p.name}</div>
+    <table><tr><td class="k">성별: <span style="font-weight:400">${p.g}</span></td><td class="k">나이: <span style="font-weight:400">${p.age}세 (${p.grade})</span></td></tr>
+    <tr><td colspan="2"><div class="k" style="margin-bottom:4px">현재 상황</div><div class="sit">${p.sit}</div></td></tr></table>`;
+  document.getElementById('emp').innerHTML=`
+    <div class="emtitle"><b>공감지도</b><span>The Empathy Map</span><span class="who">대상: ${p.name} (${p.age}세)</span></div>
+    <div class="map">
+      <div class="xarea">
+        <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" y1="0" x2="100" y2="100" stroke="#111" stroke-width="1.4" vector-effect="non-scaling-stroke"/><line x1="100" y1="0" x2="0" y2="100" stroke="#111" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>
+        <div class="head">${HEAD}</div>
+        <div class="sec s-think"><h4>THINK &amp; FEEL<small>[생각과 느낌]</small></h4>${li(p.think)}</div>
+        <div class="sec s-hear"><h4>HEAR<small>[영향력]</small></h4>${li(p.hear)}</div>
+        <div class="sec s-see"><h4>SEE<small>[경험]</small></h4>${li(p.see)}</div>
+        <div class="sec s-say"><h4>SAY &amp; DO<small>[발언과 실천]</small></h4>${li(p.say)}</div>
+      </div>
+      <div class="pg"><div><h4>PAIN<small>[고충]</small></h4>${li(p.pain)}</div><div><h4>GAIN<small>[비전]</small></h4>${li(p.gain)}</div></div>
+    </div>
+    <div class="prob"><b>핵심 문제 한 문장</b>${p.prob}</div>`;
+  const ADJ={슬픔:'슬픈',걱정:'걱정하는',화남:'화난',피곤:'피곤한',행복:'행복한',놀람:'놀란'};
+  const FACE={슬픔:'sad',걱정:'worried',화남:'angry',피곤:'tired',행복:'happy',놀람:'surprised'};
+  document.getElementById('sbd').innerHTML=`
+    <div class="sbtop"><b>상호작용 스토리보드</b><span class="who">대상: ${p.name}</span></div>
+    <p class="sbprob">핵심 문제: ${p.prob}</p>
+    <div class="scenes">${SB[cur].map((s,k)=>`
+      <div class="scene"><div class="pic">${avatar({...p,face:FACE[s[0]]},true)}<span class="emo">${s[0]}</span><span class="sno">Scene #${k+1}</span></div>
+        <div class="body"><div class="lbl">Notes</div>
+          <div class="note">${ADJ[s[0]]} 표정을 인식하면 이음이가 이렇게 말한다.</div>
+          <div class="note say">"${s[2]}"</div>
+          <div class="tags"><span class="tag t-${s[1]}">${s[1]}</span><span class="tag"><i style="background:${LED[s[3]]}"></i>LED ${s[3]}</span><span class="tag">화면 ${s[4]}</span></div>
+        </div></div>`).join('')}</div>
+    <div class="sbguide">💡 공감형: 감정을 있는 그대로 인정해 주는 말 · 행동제안형: 기분 전환을 위한 행동을 추천하는 말 · 응원형: 장점을 칭찬하며 힘을 주는 말</div>`;
+  scrollTo({top:0});
+}
+function toList(){document.getElementById('list').style.display='';document.getElementById('detail').style.display='none';document.getElementById('toList').style.display='none';}
+document.getElementById('toList').onclick=toList;
+document.getElementById('prev').onclick=()=>open(cur-1);
+document.getElementById('next').onclick=()=>open(cur+1);
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  view=b.dataset.v; document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  const w=document.getElementById('wrap'); w.classList.toggle('only-p',view==='p'); w.classList.toggle('only-e',view==='e'); w.classList.toggle('only-s',view==='s');
+});
+document.addEventListener('keydown',e=>{ if(document.getElementById('detail').style.display!=='block')return;
+  if(e.key==='ArrowRight')open(cur+1); if(e.key==='ArrowLeft')open(cur-1); if(e.key==='Escape')toList(); });
+</script>
+</body>
+</html>
