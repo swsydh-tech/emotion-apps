@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마음을 표현해요 · 활동 모음</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:'Noto Sans KR',sans-serif;background:#fffaf3;color:#3a2a1f;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+  h1{font-family:'Jua',sans-serif;font-weight:400;color:#8a4a14;font-size:clamp(30px,5vw,48px);margin:0 0 6px;text-align:center}
+  p.sub{margin:0 0 28px;color:#8d7867;font-size:17px;text-align:center}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,300px));grid-auto-rows:1fr;gap:22px;width:100%;max-width:1000px;justify-content:center}
+  a.card{display:flex;flex-direction:column;align-items:center;gap:12px;text-decoration:none;color:inherit;background:#fff;border-radius:24px;padding:28px 20px 24px;box-shadow:0 4px 16px rgba(80,50,20,.12);transition:transform .15s,box-shadow .15s;border-top:10px solid var(--c);animation:pop .35s both}
+  a.card:hover{transform:translateY(-5px);box-shadow:0 10px 26px rgba(80,50,20,.18)}
+  @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .ico{font-size:64px;line-height:1}
+  .name{font-family:'Jua',sans-serif;font-size:26px;text-align:center;word-break:keep-all}
+  .desc{min-height:3em;font-size:15.5px;color:#6d5a4b;text-align:center;line-height:1.5;word-break:keep-all}
+  .go{margin-top:auto;font-family:'Jua',sans-serif;font-size:17px;background:var(--c);color:#fff;border-radius:999px;padding:7px 20px}
+  .msg{color:#8d7867;font-size:15px;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+  <h1>마음을 표현해요</h1>
+  <p class="sub">하고 싶은 활동을 눌러 들어가 보세요.</p>
+  <div class="grid" id="grid"></div>
+  <div class="msg" id="msg">활동을 불러오고 있어요…</div>
+
+<script>
+/* ───────── 설정 ─────────
+   새 폴더를 올리면 버튼이 자동으로 생겨요.
+   - 버튼 이름: 그 폴더 index.html의 <title>
+   - 설명: 그 폴더 index.html의 <meta name="description" content="…">
+   - 아이콘: 그 폴더 index.html의 <meta name="app-icon" content="💡">
+   - 아래 EXTRA에 적은 내용이 있으면 그것을 먼저 써요(안 적어도 됩니다).
+   - 버튼에서 빼고 싶은 폴더는 HIDE에 적어요.
+*/
+const EXTRA = {
+  'emotion-cards': { icon:'🃏', desc:'카드를 뒤집어 감정의 뜻과 예문을 알아보고, 메모리 게임도 해요.' },
+  'mood-meter':    { icon:'🌈', desc:'기분과 활력에 따라 나뉜 100가지 감정 중에서 지금 내 감정을 찾아요.' },
+  'face-pick':     { icon:'😊', desc:'21가지 표정 중 내 감정과 닮은 표정을 고르고, 어떤 상황인지 이야기해요.' },
+  'led-lab':       { icon:'💡', desc:'RGB 값과 두 색 혼합으로 파이브레인 LED 색을 미리 실험해요.' },
+};
+const HIDE = [];
+const ORDER = ['emotion-cards','mood-meter','face-pick'];   // 앞에 보여 줄 순서(나머지는 가나다순)
+const COLORS = ['#d98b4b','#4c9a6a','#e86a5a','#5b7fd6','#a067c9','#2aa3a8','#d4a017','#d65b8a'];
+const ICONS  = ['📘','🎨','🧩','🔬','🎵','🚀','🌱','💡'];
+/* ──────────────────────── */
+
+const grid=document.getElementById('grid'), msg=document.getElementById('msg');
+
+function where(){
+  const host=location.hostname;                       // 아이디.github.io
+  if(!host.endsWith('.github.io')) return null;
+  const owner=host.replace('.github.io','');
+  const seg=location.pathname.split('/').filter(Boolean)[0];
+  const repo = seg && !seg.includes('.') ? seg : host;  // 사용자 사이트(아이디.github.io 저장소)도 지원
+  return {owner,repo};
+}
+async function listFolders(){
+  const w=where(); if(!w) throw new Error('local');
+  const key='hub-folders-'+w.owner+'/'+w.repo;
+  try{ const c=JSON.parse(localStorage.getItem(key)||'null'); if(c && Date.now()-c.t<10*60*1000) return c.d; }catch(e){}
+  const r=await fetch(`https://api.github.com/repos/${w.owner}/${w.repo}/contents/`);
+  if(!r.ok) throw new Error('api '+r.status);
+  const d=(await r.json()).filter(x=>x.type==='dir' && !/^[._]/.test(x.name)).map(x=>x.name);
+  try{ localStorage.setItem(key,JSON.stringify({t:Date.now(),d})); }catch(e){}
+  return d;
+}
+async function titleOf(dir){
+  try{
+    const r=await fetch(dir+'/index.html',{cache:'no-cache'}); if(!r.ok) return null;
+    const h=await r.text();
+    const meta=n=>{const m=h.match(new RegExp('<meta[^>]+name=["\']'+n+'["\'][^>]*content=["\']([^"\']*)["\']','i'));return m?m[1].trim():'';};
+    const t=h.match(/<title>([^<]*)<\/title>/i);
+    return {title:t?t[1].trim():dir, desc:meta('description'), icon:meta('app-icon')};
+  }catch(e){ return null; }
+}
+function card(dir,info,i){
+  const ex=Object.assign({},info||{},EXTRA[dir]||{}); const title=(info&&info.title)||dir;
+  const a=document.createElement('a'); a.className='card'; a.href=dir+'/';
+  a.style.setProperty('--c',ex.color||COLORS[i%COLORS.length]); a.style.animationDelay=(i*0.05)+'s';
+  a.innerHTML=`<div class="ico">${ex.icon||ICONS[i%ICONS.length]}</div><div class="name">${ex.name||title}</div><div class="desc">${ex.desc||''}</div><span class="go">들어가기 ▶</span>`;
+  return a;
+}
+async function main(){
+  let dirs, fallback=false;
+  try{ dirs=await listFolders(); }
+  catch(e){ dirs=Object.keys(EXTRA); fallback=true; }
+  dirs=dirs.filter(d=>!HIDE.includes(d));
+  dirs.sort((a,b)=>{const ia=ORDER.indexOf(a), ib=ORDER.indexOf(b);
+    if(ia>=0||ib>=0) return (ia<0?99:ia)-(ib<0?99:ib); return a.localeCompare(b,'ko');});
+  const titles=await Promise.all(dirs.map(titleOf));
+  let n=0;
+  dirs.forEach((d,i)=>{ if(titles[i]===null && !fallback) return; grid.appendChild(card(d,titles[i],n++)); });
+  msg.textContent = n? '' : '아직 올라온 활동이 없어요.';
+  if(fallback && location.protocol!=='file:') msg.textContent='(활동 목록을 새로 불러오지 못해 기본 목록을 보여 주고 있어요.)';
+}
+main();
+</script>
+</body>
+</html>
