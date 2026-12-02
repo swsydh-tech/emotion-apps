@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무드 미터 감정 카드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#2b2b2b;--paper:#fbfaf7;--tw:120px;--th:64px;--gap:5px;--qgap:14px}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:'Noto Sans KR',sans-serif;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;justify-content:center;gap:8px 20px;flex-wrap:wrap;padding:9px 14px 6px}
+  h1{font-family:'Noto Sans KR',sans-serif;font-weight:800;font-size:26px;margin:0;white-space:nowrap;letter-spacing:-.5px}
+  h1 small{font-weight:500;font-size:15px;color:#777;margin-left:6px;letter-spacing:0}
+  .tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .tools button{font-family:'Jua',sans-serif;font-size:16px;border:0;border-radius:999px;padding:7px 14px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 2px 0 #ddd, 0 0 0 2px #e6e6e6 inset}
+  .tools button:hover{filter:brightness(.97)}
+  .tools button.primary{background:#333;color:#fff;box-shadow:0 2px 0 #000}
+  .tools button.on{background:#2f7d5b;color:#fff;box-shadow:0 2px 0 #1d5039}
+  main{flex:1;display:flex;justify-content:center;align-items:flex-start;min-height:0;padding:2px 10px 6px}
+  .board{display:grid;grid-template-columns:28px auto;grid-template-rows:auto 26px;column-gap:6px}
+  .yaxis{display:grid;grid-template-rows:1fr 1fr;row-gap:var(--qgap)}
+  .yaxis div{writing-mode:vertical-rl;text-orientation:sideways;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#444;white-space:nowrap;border-left:2px solid #bbb;margin:0 auto;padding:0 2px}
+  .grid{display:grid;grid-template-columns:repeat(5,var(--tw)) var(--qgap) repeat(5,var(--tw));grid-template-rows:repeat(5,var(--th)) var(--qgap) repeat(5,var(--th));gap:var(--gap)}
+  .xaxis{grid-column:2;display:grid;grid-template-columns:1fr 1fr;column-gap:var(--qgap)}
+  .xaxis div{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#444;border-top:2px solid #bbb;margin-top:4px;white-space:nowrap}
+  .credit{font-size:12px;color:#999;white-space:nowrap}
+
+  .tile{container-type:size;perspective:700px;width:100%;height:100%;cursor:pointer;display:block;position:relative}
+  .tile:focus-visible{outline:3px solid #333;outline-offset:2px;border-radius:6px}
+  .inner{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+  .flipped .inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border-radius:min(5px,6cqh);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+  .front{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;text-align:center}
+  .ko{font-weight:700;line-height:1.08;letter-spacing:-.3px;font-size:min(12.5cqw,25cqh);word-break:keep-all;text-wrap:balance;padding:0 4cqw}
+  .en{font-weight:500;opacity:.85;font-size:min(9cqw,16cqh);white-space:nowrap;line-height:1}
+  .back{transform:rotateY(180deg);background:#fff;border:max(2px,3.5cqh) solid;display:flex;align-items:center;justify-content:center;padding:3cqh 5cqw;text-align:center}
+  .back .mean{font-size:min(9cqw,19cqh);line-height:1.25;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .zoom{position:absolute;left:1.5cqw;top:2.5cqh;width:min(11cqw,22cqh);height:min(11cqw,22cqh);display:flex;align-items:center;justify-content:center;font-size:min(6cqw,12cqh);background:rgba(255,255,255,.75);border-radius:50%;cursor:zoom-in;z-index:2;opacity:.75}
+  .zoom:hover{opacity:1;background:#fff}
+
+  /* 크게 보기 */
+  .modal{position:fixed;inset:0;background:rgba(20,20,20,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+  .modal.show{display:flex}
+  .big{container-type:inline-size;perspective:1200px;width:min(600px,88vw,calc((100vh - 120px) * 4 / 3));aspect-ratio:4/3;cursor:pointer}
+  .big .face{border-radius:3cqw;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .big .front{gap:2.5cqw}
+  .big .ko{font-size:11cqw}
+  .big .en{font-size:5cqw}
+  .big .back{flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;border-width:2.2cqw;padding:5cqw 6cqw;gap:3cqw}
+  .big .bword{display:flex;align-items:baseline;justify-content:center;gap:2.5cqw;padding-bottom:2.5cqw;border-bottom:1px dashed #ddd}
+  .big .bword b{font-size:7.5cqw}
+  .big .bword span{font-size:4.2cqw;color:#888}
+  .label{display:inline-block;font-family:'Jua',sans-serif;font-size:3.6cqw;padding:.3cqw 2cqw;border-radius:1.5cqw;margin-bottom:1cqw}
+  .big p{margin:0;font-size:4.6cqw;line-height:1.45;word-break:keep-all}
+  .big .ex p{color:#555}
+  .close{position:absolute;top:14px;right:14px;font-family:'Jua',sans-serif;font-size:18px;border:0;border-radius:999px;padding:8px 16px;background:#fff;cursor:pointer}
+  .mhint{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fff;font-size:15px}
+
+  @media (max-width:760px){
+    body{overflow:auto}
+    main{overflow-x:auto;justify-content:flex-start}
+  }
+  @media (prefers-reduced-motion:reduce){.inner{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>무드 미터<small>Mood Meter</small></h1>
+  <div class="tools">
+    <button class="primary" id="pick">🎲 한 장 뽑기</button>
+    <button id="allFront">🎨 모두 앞면</button>
+    <button id="allBack">📖 모두 뒷면</button>
+    <button id="zoomMode">🔍 누르면 크게 보기: 끔</button>
+  </div>
+  <div class="credit">출처: 『감정의 발견』 마크 브래킷, 북라이프</div>
+</header>
+<main>
+  <div class="board">
+    <div class="yaxis"><div>활력 높음 High Energy →</div><div>← 활력 낮음 Low Energy</div></div>
+    <div class="grid" id="grid"></div>
+    <div class="xaxis"><div>← 쾌적함 낮음 Low Pleasantness</div><div>쾌적함 높음 High Pleasantness →</div></div>
+  </div>
+</main>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <button class="close" id="close">닫기 ✕</button>
+  <div id="slot"></div>
+  <div class="mhint">카드를 누르면 뒤집혀요</div>
+</div>
+
+<script>
+const WORDS = [
+// 1행
+["격분한","Enraged","몹시 화가 나서 참기 힘든.","동생이 내 숙제를 찢어 놓아서 격분했다."],
+["공황에 빠진","Panicked","너무 놀라고 무서워서 어쩔 줄 모르는.","놀이공원에서 엄마를 놓쳐서 공황에 빠졌다."],
+["스트레스 받는","Stressed","할 일과 걱정이 많아 마음이 짓눌리는.","숙제가 한꺼번에 쌓여서 스트레스를 받았다."],
+["초조한","Jittery","마음이 조마조마해서 가만히 있기 힘든.","발표 순서를 기다리며 초조해서 다리를 떨었다."],
+["충격받은","Shocked","뜻밖의 일에 크게 놀란.","짝이 갑자기 전학 간다는 말에 충격받았다."],
+["놀란","Surprised","생각지 못한 일에 깜짝한.","친구들이 깜짝 생일 파티를 열어 줘서 놀랐다."],
+["긍정적인","Upbeat","좋은 쪽으로 생각해서 기분이 밝은.","비가 와도 교실에서 재미있게 놀자며 긍정적으로 말했다."],
+["흥겨운","Festive","잔치처럼 들뜨고 즐거운.","운동회 날 응원가가 울려 퍼져서 흥겨웠다."],
+["아주 신나는","Exhilarated","몸이 들썩일 만큼 무척 신나는.","눈썰매를 타고 언덕을 내려올 때 아주 신났다."],
+["황홀한","Ecstatic","넋을 잃을 만큼 기쁘고 좋은.","꿈꾸던 선물을 받아서 황홀한 기분이었다."],
+// 2행
+["격노한","Livid","얼굴이 붉어질 만큼 크게 화가 난.","누군가 내 자전거를 망가뜨린 걸 보고 격노했다."],
+["몹시 화가 난","Furious","화가 아주 많이 난.","친구가 내 비밀을 다른 친구들에게 말해서 몹시 화가 났다."],
+["좌절한","Frustrated","애써도 잘 안 돼서 힘이 빠진.","몇 번을 고쳐도 코드가 작동하지 않아 좌절했다."],
+["신경이 날카로운","Tense","예민해서 작은 일에도 쉽게 화가 나는.","시험 전날이라 신경이 날카로워서 동생에게 짜증을 냈다."],
+["망연자실한","Stunned","너무 놀라서 멍하니 아무것도 못 하는.","애써 만든 작품이 떨어져 부서지자 망연자실했다."],
+["들뜬","Hyper","마음이 붕 떠서 가라앉지 않는.","내일 놀러 간다는 생각에 들떠서 잠이 오지 않았다."],
+["쾌활한","Cheerful","밝고 활발해서 명랑한.","짝은 언제나 쾌활한 목소리로 인사한다."],
+["동기 부여된","Motivated","해 보고 싶은 마음이 생겨 힘이 나는.","선생님 칭찬을 듣고 동기 부여가 되어 더 열심히 연습했다."],
+["영감을 받은","Inspired","좋은 생각이 번쩍 떠오른.","멋진 그림을 보고 영감을 받아 나도 그림을 그렸다."],
+["의기양양한","Elated","일이 뜻대로 되어 자랑스럽고 우쭐한.","달리기에서 1등을 하고 의기양양하게 들어왔다."],
+// 3행
+["화가 치밀어 오른","Fuming","화가 속에서 부글부글 끓어오르는.","줄을 서 있는데 누가 새치기를 해서 화가 치밀어 올랐다."],
+["겁먹은","Frightened","무서워서 몸이 움츠러드는.","큰 개가 짖으며 달려와서 겁먹었다."],
+["화난","Angry","마음에 들지 않아 성이 난.","친구가 내 물건을 허락 없이 가져가서 화가 났다."],
+["초조한","Nervous","일이 잘될지 몰라 마음을 졸이는.","받아쓰기 결과를 기다리며 초조했다."],
+["안절부절못하는","Restless","마음이 불안해서 한곳에 가만히 있지 못하는.","엄마가 늦게 오셔서 안절부절못하며 현관을 왔다 갔다 했다."],
+["기운이 넘치는","Energized","힘이 넘쳐 무엇이든 할 수 있을 것 같은.","푹 자고 일어났더니 기운이 넘쳤다."],
+["활발한","Lively","생기 있고 힘차게 움직이는.","쉬는 시간이 되자 교실이 활발해졌다."],
+["흥분한","Excited","기대나 기쁨으로 마음이 크게 들뜬.","좋아하는 팀이 골을 넣자 흥분해서 소리를 질렀다."],
+["낙관적인","Optimistic","앞으로 일이 잘될 거라고 믿는.","연습을 많이 했으니 잘될 거라고 낙관적으로 생각했다."],
+["열광하는","Enthusiastic","무척 좋아서 열렬히 빠져드는.","친구들이 새로 나온 놀이에 열광했다."],
+// 4행
+["불안한","Anxious","무슨 일이 생길까 봐 마음이 편하지 않은.","처음 가 보는 캠프라서 마음이 불안했다."],
+["우려하는","Apprehensive","앞으로 나쁜 일이 생길까 봐 걱정하는.","비 때문에 체육대회가 취소될까 봐 우려했다."],
+["근심하는","Worried","걱정거리 때문에 마음이 무거운.","강아지가 밥을 먹지 않아서 근심했다."],
+["짜증나는","Irritated","거슬리는 일 때문에 화가 나는.","모기가 계속 귀 옆에서 앵앵거려서 짜증났다."],
+["거슬리는","Annoyed","자꾸 신경 쓰여서 언짢은.","옆에서 볼펜을 딸깍거리는 소리가 거슬렸다."],
+["만족스러운","Pleased","마음에 들어서 흡족한.","내가 만든 로봇이 잘 움직여서 만족스러웠다."],
+["집중하는","Focused","한 가지 일에 마음을 모은.","문제를 푸는 데 집중해서 시간 가는 줄 몰랐다."],
+["행복한","Happy","기쁘고 넉넉해서 더 바랄 것이 없는.","가족과 둘러앉아 저녁을 먹을 때 행복했다."],
+["자랑스러운","Proud","해낸 일이 뿌듯하고 당당한.","끝까지 포기하지 않고 완주한 내가 자랑스러웠다."],
+["짜릿한","Thrilled","몸이 떨릴 만큼 신나고 기쁜.","롤러코스터가 아래로 내려갈 때 짜릿했다."],
+// 5행
+["불쾌한","Repulsed","몹시 싫고 기분이 나쁜.","신발 속에서 벌레가 나와서 불쾌했다."],
+["골치 아픈","Troubled","풀기 어려운 일 때문에 머리가 아픈.","모둠 친구들의 의견이 맞지 않아 골치 아팠다."],
+["염려하는","Concerned","누군가나 어떤 일이 잘될지 마음 쓰는.","감기에 걸린 친구가 괜찮은지 염려했다."],
+["마음이 불편한","Uneasy","무언가 찜찜해서 마음이 편하지 않은.","친구와 다투고 화해를 못 해서 마음이 불편했다."],
+["언짢은","Peeved","마음에 들지 않아 기분이 조금 상한.","내 말을 끝까지 듣지 않는 친구 때문에 언짢았다."],
+["유쾌한","Pleasant","즐겁고 기분이 상쾌한.","친구들과 이야기를 나누며 유쾌한 시간을 보냈다."],
+["기쁜","Joyful","좋은 일이 생겨 마음이 즐거운.","받아쓰기에서 100점을 받아서 기뻤다."],
+["희망찬","Hopeful","앞으로 좋은 일이 있을 거라고 기대하는.","새 학기 첫날, 희망찬 마음으로 교실에 들어갔다."],
+["재미있는","Playful","장난스럽고 즐거운.","짝과 재미있게 끝말잇기를 했다."],
+["더없이 행복한","Blissful","이보다 더 좋을 수 없을 만큼 행복한.","따뜻한 이불 속에서 엄마와 책을 읽으니 더없이 행복했다."],
+// 6행
+["역겨운","Disgusted","몹시 싫어서 속이 메스꺼운.","상한 우유 냄새를 맡으니 역겨웠다."],
+["침울한","Glum","기분이 가라앉아 말수가 줄어든.","기다리던 소풍이 취소되어 하루 종일 침울했다."],
+["실망스러운","Disappointed","기대한 만큼 되지 않아 마음이 상한.","열심히 준비했는데 뽑히지 못해서 실망스러웠다."],
+["의욕 없는","Down","무엇도 하고 싶은 마음이 들지 않는.","몸이 무거워서 아무것도 하기 싫고 의욕이 없었다."],
+["냉담한","Apathetic","관심이 없어 아무렇지도 않은.","모두 신나게 떠들었지만 나는 냉담하게 창밖만 보았다."],
+["속 편한","At Ease","걱정이 없어 마음이 가벼운.","숙제를 미리 다 해 두니 속 편했다."],
+["태평한","Easygoing","서두르거나 걱정하지 않고 느긋한.","모두 바쁘게 준비하는데 짝은 태평하게 웃고 있었다."],
+["자족하는","Content","지금 가진 것으로 충분하다고 느끼는.","새 장난감이 없어도 지금 가진 것에 자족하며 즐겁게 놀았다."],
+["다정한","Loving","아끼는 마음이 따뜻하게 드는.","울고 있는 동생을 다정하게 꼭 안아 주었다."],
+["충만한","Fulfilled","마음이 가득 차서 뿌듯한.","봉사 활동을 마치고 나니 마음이 충만했다."],
+// 7행
+["비관적인","Pessimistic","앞으로 일이 잘 안 될 거라고 생각하는.","\"어차피 나는 못 할 거야.\" 하고 비관적인 생각이 들었다."],
+["시무룩한","Morose","기분이 언짢아 말없이 풀이 죽은.","게임을 그만하라는 말에 동생이 시무룩해졌다."],
+["낙담한","Discouraged","일이 잘 안 돼서 기운이 꺾인.","줄넘기 시험에서 또 걸려서 낙담했다."],
+["슬픈","Sad","마음이 아파서 눈물이 날 것 같은.","친한 친구가 이사를 가서 슬펐다."],
+["지루한","Bored","재미가 없어 시간이 길게 느껴지는.","비 오는 날 할 일이 없어서 지루했다."],
+["평온한","Calm","마음이 고요하고 잔잔한.","숨을 천천히 쉬니 마음이 평온해졌다."],
+["안전한","Secure","위험하지 않아 마음이 놓이는.","가족 곁에 있으면 안전하다는 느낌이 든다."],
+["만족스러운","Satisfied","바라던 만큼 되어서 흡족한.","맛있는 점심을 배불리 먹어서 만족스러웠다."],
+["감사하는","Grateful","고마운 마음이 드는.","길을 친절하게 알려 준 아저씨께 감사하는 마음이 들었다."],
+["감동적인","Touched","마음이 크게 움직여 뭉클한.","친구들이 몰래 써 준 생일 편지는 정말 감동적이었다."],
+// 8행
+["소외된","Alienated","무리에 끼지 못하고 혼자 떨어진 듯한.","친구들끼리만 아는 이야기를 해서 소외된 기분이 들었다."],
+["비참한","Miserable","몹시 슬프고 처량한.","비를 쫄딱 맞고 넘어지기까지 해서 비참했다."],
+["쓸쓸한","Lonely","곁에 아무도 없어 외롭고 허전한.","모두 집에 간 텅 빈 교실에 혼자 있으니 쓸쓸했다."],
+["기죽은","Disheartened","자신감이 꺾여 움츠러든.","발표 중에 실수를 해서 기죽은 채로 자리에 앉았다."],
+["피곤한","Tired","몸과 마음이 힘들어 쉬고 싶은.","늦게까지 책을 읽었더니 아침에 피곤했다."],
+["여유로운","Relaxed","바쁘지 않고 마음이 넉넉한.","주말 아침에 여유롭게 책을 읽었다."],
+["차분한","Chill","들뜨지 않고 가라앉아 조용한.","잔잔한 음악을 들으니 마음이 차분해졌다."],
+["편안한","Restful","푹 쉬어서 몸과 마음이 놓이는.","낮잠을 푹 자고 나니 몸과 마음이 편안했다."],
+["축복받은","Blessed","좋은 것을 선물처럼 받은 듯 고마운.","좋은 친구들을 만나서 축복받은 기분이다."],
+["안정적인","Balanced","흔들리지 않고 마음이 고른.","일찍 자고 일찍 일어나니 마음이 안정적이었다."],
+// 9행
+["의기소침한","Despondent","기운과 자신감이 없어 풀이 죽은.","여러 번 실패하자 의기소침해져서 고개를 숙였다."],
+["우울한","Depressed","마음이 무겁고 답답해서 기운이 없는.","며칠째 비가 와서 밖에 못 나가니 기분이 우울했다."],
+["뚱한","Sullen","기분이 나빠 말없이 뾰로통한.","꾸중을 들은 동생이 뚱한 얼굴로 앉아 있었다."],
+["기진맥진한","Exhausted","기운이 다 빠져 움직이기도 힘든.","산에 올랐다 내려오니 기진맥진했다."],
+["지친","Fatigued","힘을 많이 써서 기운이 없는.","운동장을 다섯 바퀴 뛰고 나니 지쳤다."],
+["한가로운","Mellow","바쁜 일 없이 느긋하고 여유 있는.","방학 오후에 한가롭게 낮잠을 잤다."],
+["생각에 잠긴","Thoughtful","어떤 일을 곰곰이 생각하고 있는.","창밖을 바라보며 생각에 잠겼다."],
+["평화로운","Peaceful","다툼이나 걱정 없이 고요한.","새소리만 들리는 숲속은 평화로웠다."],
+["편한","Comfortable","몸이나 마음이 거북하지 않은.","잠옷으로 갈아입으니 몸이 편했다."],
+["근심 걱정 없는","Carefree","걱정이 하나도 없이 홀가분한.","방학 첫날, 근심 걱정 없이 실컷 놀았다."],
+// 10행
+["절망한","Despairing","희망이 모두 사라졌다고 느끼는.","아끼던 인형을 잃어버려서 절망했다."],
+["가망 없는","Hopeless","잘될 가능성이 전혀 없다고 느끼는.","점수 차가 너무 커서 이기기는 가망 없다고 생각했다."],
+["고독한","Desolate","세상에 혼자 남겨진 듯 외로운.","아는 사람이 하나도 없는 낯선 곳에서 고독했다."],
+["소모된","Spent","가진 힘을 다 써 버린.","하루 종일 체험 활동을 했더니 힘이 다 소모되었다."],
+["진이 빠진","Drained","기운이 남김없이 빠져나간.","두 시간 동안 대청소를 했더니 진이 빠졌다."],
+["나른한","Sleepy","몸이 노곤하고 졸린.","점심을 먹고 나니 나른해서 하품이 나왔다."],
+["흐뭇한","Complacent","마음에 들어 조용히 웃음이 나는.","동생이 내가 접어 준 종이비행기를 날리는 걸 보니 흐뭇했다."],
+["고요한","Tranquil","소리 없이 조용하고 잔잔한.","눈이 내리는 밤은 무척 고요했다."],
+["안락한","Cozy","따뜻하고 포근해서 편안한.","따뜻한 이불 속은 정말 안락했다."],
+["안온한","Serene","조용하고 평화로워 마음이 편안한.","할머니 댁 마루에 누워 있으니 안온한 느낌이 들었다."]
+];
+
+const COLORS = [["#821f22", "#bb2224", "#dc4829", "#f85526", "#f97a26", "#f9e667", "#f9d438", "#f9cb3a", "#f9b73b", "#f9ac25"], ["#821f22", "#ba2223", "#dd4726", "#f85526", "#f97a26", "#f9e667", "#f9d438", "#f9ca3a", "#f9b73b", "#f9ac25"], ["#821f22", "#ba2224", "#dd4726", "#f85526", "#f97a26", "#f8e668", "#f9d438", "#f9cb3a", "#f9b73b", "#f9ac25"], ["#821f22", "#ba2224", "#dd4726", "#f85526", "#f97a26", "#f9e667", "#f9d438", "#f9cb3a", "#f9b73b", "#f9ac25"], ["#821f22", "#bb2224", "#dd4726", "#f75728", "#f97a26", "#f9e667", "#f9d438", "#f9cb3a", "#f9b73b", "#f8ac25"], ["#221e80", "#232299", "#2247b9", "#2671e1", "#26a5f0", "#9cd426", "#7ec124", "#66b023", "#23a626", "#218d22"], ["#221e80", "#232299", "#2247b9", "#2671e1", "#26a5f0", "#9cd426", "#7ec124", "#66b023", "#23a626", "#218d22"], ["#221e80", "#232299", "#2247b9", "#2671e1", "#26a5f0", "#9cd426", "#7ec124", "#66b023", "#23a626", "#218d22"], ["#221e80", "#232299", "#2247b9", "#2671e1", "#26a5f0", "#9cd426", "#7ec124", "#66b023", "#23a626", "#218d22"], ["#221e80", "#232299", "#2247b9", "#2671e1", "#26a4f0", "#9cd426", "#7ec124", "#66b023", "#23a626", "#218d22"]];
+
+function lum(hex){const n=parseInt(hex.slice(1),16);return 0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255);}
+function fg(hex){return lum(hex)>150?'#2b2b2b':'#ffffff';}
+function darken(hex,f){const n=parseInt(hex.slice(1),16);return '#'+[n>>16&255,n>>8&255,n&255].map(v=>Math.round(v*f).toString(16).padStart(2,'0')).join('');}
+const colorOf=i=>COLORS[Math.floor(i/10)][i%10];
+const quad=i=>{const r=Math.floor(i/10),c=i%10;return r<5?(c<5?'빨강':'노랑'):(c<5?'파랑':'초록');};
+
+function koSize(word){ // 글자 수에 맞춰 칸 안에 들어가게
+  const n=[...word].length; return `min(${(80/n).toFixed(1)}cqw,30cqh)`;
+}
+function makeTile(i){
+  const [ko,en,mean]=WORDS[i], col=colorOf(i);
+  const el=document.createElement('div');
+  el.className='tile'; el.tabIndex=0; el.setAttribute('role','button');
+  el.setAttribute('aria-label',`${ko}(${en}), 눌러서 뒤집기`);
+  const r=Math.floor(i/10), c=i%10;
+  el.style.gridRow=(r<5?r+1:r+2); el.style.gridColumn=(c<5?c+1:c+2);
+  const bc=lum(col)>200?darken(col,.85):col;
+  el.innerHTML=`<div class="inner">
+    <div class="face front" style="background:${col};color:${fg(col)}">
+      <span class="zoom" title="크게 보기" role="button" aria-label="크게 보기">🔍</span>
+      <div class="ko">${ko}</div><div class="en">${en}</div>
+    </div>
+    <div class="face back" style="border-color:${bc}"><div class="mean">${mean}</div></div>
+  </div>`;
+  el.addEventListener('click',e=>{
+    if(e.target.closest('.zoom')||zoomMode){openBig(i);return;}
+    el.classList.toggle('flipped');
+  });
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}});
+  return el;
+}
+function makeBig(i){
+  const [ko,en,mean,ex]=WORDS[i], col=colorOf(i);
+  const lab=lum(col)>150?darken(col,.8):col;
+  const el=document.createElement('div');
+  el.className='big'; el.tabIndex=0; el.setAttribute('role','button');
+  el.innerHTML=`<div class="inner">
+    <div class="face front" style="background:${col};color:${fg(col)}">
+      <div class="ko">${ko}</div><div class="en">${en}</div>
+    </div>
+    <div class="face back" style="border-color:${col}">
+      <div class="bword"><b style="color:${lum(col)>150?darken(col,.6):col}">${ko}</b><span>${en}</span></div>
+      <div><span class="label" style="background:${lab};color:${fg(lab)}">뜻</span><p>${mean}</p></div>
+      <div class="ex"><span class="label" style="background:${lab};color:${fg(lab)}">예문</span><p>${ex}</p></div>
+    </div></div>`;
+  el.addEventListener('click',()=>el.classList.toggle('flipped'));
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}});
+  return el;
+}
+
+const grid=document.getElementById('grid');
+WORDS.forEach((_,i)=>grid.appendChild(makeTile(i)));
+
+function fit(){
+  const vw=innerWidth, vh=innerHeight;
+  const head=document.querySelector('header').offsetHeight;
+  const gap=Math.max(3,Math.min(6,vw/280)), qgap=Math.max(8,Math.min(16,vw/110));
+  const availW=Math.max(700,vw)-20-34-qgap-9*gap-14;
+  const availH=vh-head-8-26-qgap-9*gap-6;
+  let th=Math.floor(availH/10), tw=Math.floor(availW/10);
+  tw=Math.min(tw,Math.round(th*2.3)); th=Math.min(th,Math.round(tw*0.9));
+  const s=document.documentElement.style;
+  s.setProperty('--tw',tw+'px'); s.setProperty('--th',Math.max(34,th)+'px');
+  s.setProperty('--gap',gap+'px'); s.setProperty('--qgap',qgap+'px');
+}
+addEventListener('resize',fit); fit();
+document.fonts&&document.fonts.ready.then(fit);
+
+document.getElementById('allFront').onclick=()=>grid.querySelectorAll('.tile').forEach(t=>t.classList.remove('flipped'));
+document.getElementById('allBack').onclick=()=>grid.querySelectorAll('.tile').forEach(t=>t.classList.add('flipped'));
+let zoomMode=false;
+const zb=document.getElementById('zoomMode');
+zb.onclick=()=>{zoomMode=!zoomMode;zb.classList.toggle('on',zoomMode);zb.textContent=zoomMode?'🔍 누르면 크게 보기: 켬':'🔍 누르면 크게 보기: 끔';};
+
+const modal=document.getElementById('modal'),slot=document.getElementById('slot');
+function openBig(i){slot.innerHTML='';slot.appendChild(makeBig(i));modal.classList.add('show');modal.setAttribute('aria-hidden','false');slot.firstChild.focus();}
+function closeModal(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}
+document.getElementById('pick').onclick=()=>openBig(Math.floor(Math.random()*WORDS.length));
+document.getElementById('close').onclick=closeModal;
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>
